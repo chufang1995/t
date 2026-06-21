@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>瓷砖用量计算器 - 商家专用</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#4b5563',
+                        accent: '#f59e0b',
+                        neutral: '#f3f4f6',
+                        'neutral-dark': '#d1d5db'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                        'card-hover': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .input-focus {
+                @apply focus:ring-2 focus:ring-primary focus:border-primary;
+            }
+            .btn-primary {
+                @apply bg-primary text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50;
+            }
+            .btn-secondary {
+                @apply bg-secondary text-white px-4 py-2 rounded-md hover:bg-gray-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50;
+            }
+            .btn-accent {
+                @apply bg-accent text-white px-4 py-2 rounded-md hover:bg-yellow-600 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50;
+            }
+            .card {
+                @apply bg-white rounded-lg shadow-card p-6 transition-all duration-300;
+            }
+            .card:hover {
+                @apply shadow-card-hover;
+            }
+            .form-label {
+                @apply block text-sm font-medium text-gray-700 mb-1;
+            }
+            .form-input {
+                @apply w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm input-focus;
+            }
+            .form-select {
+                @apply w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm input-focus;
+            }
+            .form-error {
+                @apply mt-1 text-sm text-red-600;
+            }
+            .badge {
+                @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+            }
+            .badge-blue {
+                @apply bg-blue-100 text-blue-800;
+            }
+            .badge-green {
+                @apply bg-green-100 text-green-800;
+            }
+            .badge-yellow {
+                @apply bg-yellow-100 text-yellow-800;
+            }
+            .badge-red {
+                @apply bg-red-100 text-red-800;
+            }
+            .result-highlight {
+                @apply text-2xl font-bold text-primary;
+            }
+            .animate-fade-in {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .animate-pulse-light {
+                animation: pulseLight 2s infinite;
+            }
+            @keyframes pulseLight {
+                0%, 100% { opacity: 1; }
+                50% { opacity: 0.7; }
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-5xl">
+        <!-- 头部 -->
+        <header class="mb-8 text-center">
+            <div class="flex items-center justify-center mb-2">
+                <i class="fa fa-cubes text-primary text-4xl mr-3"></i>
+                <h1 class="text-3xl font-bold text-gray-800">瓷砖用量计算器</h1>
+            </div>
+            <p class="text-gray-600">专为瓷砖销售商家设计，快速准确计算所需瓷砖数量</p>
+        </header>
+
+        <!-- 主内容区 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <!-- 面积计算模块 -->
+            <div class="card lg:col-span-1">
+                <div class="flex items-center mb-4">
+                    <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                        <i class="fa fa-arrows-alt text-primary"></i>
+                    </div>
+                    <h2 class="text-xl font-semibold text-gray-800">面积计算</h2>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="flex justify-between mb-2">
+                        <label class="form-label">测量单位</label>
+                        <div class="flex space-x-2">
+                            <label class="inline-flex items-center">
+                                <input type="radio" name="areaUnit" value="m" class="form-radio text-primary" checked>
+                                <span class="ml-2 text-sm text-gray-700">米</span>
+                            </label>
+                            <label class="inline-flex items-center">
+                                <input type="radio" name="areaUnit" value="mm" class="form-radio text-primary">
+                                <span class="ml-2 text-sm text-gray-700">毫米</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="flex justify-between mb-2">
+                        <label class="form-label">空间类型</label>
+                        <div class="flex space-x-2">
+                            <label class="inline-flex items-center">
+                                <input type="radio" name="spaceType" value="rectangle" class="form-radio text-primary" checked>
+                                <span class="ml-2 text-sm text-gray-700">矩形空间</span>
+                            </label>
+                            <label class="inline-flex items-center">
+                                <input type="radio" name="spaceType" value="irregular" class="form-radio text-primary">
+                                <span class="ml-2 text-sm text-gray-700">不规则空间</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 不规则空间计算方式选择 -->
+                <div id="irregularTypeContainer" class="mb-4 hidden">
+                    <label class="form-label">计算方式</label>
+                    <div class="flex space-x-4">
+                        <label class="inline-flex items-center">
+                            <input type="radio" name="irregularType" value="split" class="form-radio text-blue-600" checked>
+                            <span class="ml-2 text-sm text-gray-700">分割法</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input type="radio" name="irregularType" value="quadrilateral" class="form-radio text-blue-600">
+                            <span class="ml-2 text-sm text-gray-700">四边形法</span>
+                        </label>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">
+                        分割法：将不规则空间分割成多个矩形计算；
+                        四边形法：适用于四边形空间，需测量四条边和一条对角线。
+                    </p>
+                </div>
+                
+                <!-- 四边形计算表单 -->
+                <div id="quadrilateralContainer" class="mb-4 p-3 border border-blue-200 rounded-md bg-blue-50 hidden">
+                    <h4 class="text-sm font-medium text-gray-800 mb-2">四边形边长测量</h4>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="form-label">边长 A</label>
+                            <div class="relative">
+                                <input type="number" id="sideA" class="form-input" placeholder="输入长度" min="0" step="0.01">
+                                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                    <span class="text-gray-500 quad-unit">m</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label">边长 B</label>
+                            <div class="relative">
+                                <input type="number" id="sideB" class="form-input" placeholder="输入长度" min="0" step="0.01">
+                                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                    <span class="text-gray-500 quad-unit">m</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label">边长 C</label>
+                            <div class="relative">
+                                <input type="number" id="sideC" class="form-input" placeholder="输入长度" min="0" step="0.01">
+                                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                    <span class="text-gray-500 quad-unit">m</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label">边长 D</label>
+                            <div class="relative">
+                                <input type="number" id="sideD" class="form-input" placeholder="输入长度" min="0" step="0.01">
+                                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                    <span class="text-gray-500 quad-unit">m</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-span-2">
+                            <label class="form-label">对角线长度（连接A和C的对角线）</label>
+                            <div class="relative">
+                                <input type="number" id="diagonal" class="form-input" placeholder="输入对角线长度" min="0" step="0.01">
+                                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                    <span class="text-gray-500 quad-unit">m</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-right">
+                        <button type="button" id="calculateQuadArea" class="btn-primary text-sm">
+                            <i class="fa fa-calculator mr-1"></i> 计算四边形面积
+                        </button>
+                    </div>
+                    <div class="mt-2 text-right">
+                        <span class="text-sm text-gray-600">四边形面积: </span>
+                        <span class="text-sm font-medium text-primary quad-area-result">0.00</span>
+                        <span class="text-sm text-gray-600 quad-area-unit">m²</span>
+                    </div>
+                </div>
+
+                <div id="areaInputsContainer">
+                    <!-- 区域1 - 完全简化的版本 -->
+                    <div class="area-input-group mb-4 p-3 border border-gray-200 rounded-md bg-gray-50">
+                        <div class="flex justify-between mb-2">
+                            <div class="flex items-center">
+                                <!-- 区域名称显示 - 统一的可点击样式 -->
+                                <div class="relative" style="min-width: 80px;">
+                                    <div id="areaNameDisplay1" class="text-sm font-medium text-gray-700 cursor-pointer hover:text-primary flex items-center bg-white border border-gray-300 rounded px-2 py-1" onclick="startEditAreaName(1)">
+                                        区域 1
+                                        <i class="fa fa-pencil text-xs ml-1 text-gray-400"></i>
+                                    </div>
+                                    <input type="text" id="areaNameInput1" class="form-input text-sm font-medium hidden absolute top-0 left-0 w-full z-10" placeholder="输入名称" maxlength="10" onblur="saveAreaName(1)" onkeypress="if(event.key=='Enter') saveAreaName(1)">
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="flex items-center">
+                                    <label class="inline-flex items-center">
+                                        <input type="radio" id="inputType_dimensions" name="inputType_1" value="dimensions" class="form-radio text-blue-600" checked>
+                                        <span class="ml-1 text-xs text-gray-700">长宽</span>
+                                    </label>
+                                    <label class="inline-flex items-center ml-2">
+                                        <input type="radio" id="inputType_area" name="inputType_1" value="area" class="form-radio text-green-600">
+                                        <span class="ml-1 text-xs text-gray-700">面积</span>
+                                    </label>
+                                </div>
+                                <button type="button" class="text-red-500 hover:text-red-700 text-sm delete-area" disabled>
+                                    <i class="fa fa-trash"></i> 删除
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- 长宽输入 -->
+                        <div id="dimensionsInput" class="dimensions-input grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="form-label">长度</label>
+                                <div class="relative">
+                                    <input type="number" id="length1" class="form-input" placeholder="输入长度" min="0" step="0.01">
+                                    <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                        <span class="text-gray-500 area-unit">m</span>
+                                    </div>
+                                </div>
+                                <p class="form-error hidden">请输入有效的长度</p>
+                            </div>
+                            <div>
+                                <label class="form-label">宽度</label>
+                                <div class="relative">
+                                    <input type="number" id="width1" class="form-input" placeholder="输入宽度" min="0" step="0.01">
+                                    <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                        <span class="text-gray-500 area-unit">m</span>
+                                    </div>
+                                </div>
+                                <p class="form-error hidden">请输入有效的宽度</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 面积输入 -->
+                        <div id="areaInput" class="area-input hidden">
+                            <label class="form-label">面积</label>
+                            <div class="relative">
+                                <input type="number" id="area1" class="form-input" placeholder="直接输入面积" min="0" step="0.01">
+                                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                    <span class="text-gray-500 area-unit-text">m²</span>
+                                </div>
+                            </div>
+                            <p class="form-error hidden">请输入有效的面积</p>
+                        </div>
+                        
+                        <div class="mt-2 text-right">
+                            <span class="text-sm text-gray-600">区域面积: </span>
+                            <span id="areaResult1" class="text-sm font-medium text-primary">0.00</span>
+                            <span class="text-sm text-gray-600 area-unit-text">m²</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between mt-4">
+                    <button type="button" id="addAreaBtn" class="btn-secondary text-sm">
+                        <i class="fa fa-plus mr-1"></i> 添加区域
+                    </button>
+                    <button type="button" id="clearAreasBtn" class="text-sm text-gray-600 hover:text-gray-800">
+                        <i class="fa fa-refresh mr-1"></i> 清空
+                    </button>
+                </div>
+
+                <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+                    <div class="flex justify-between items-center">
+                        <span class="font-medium text-gray-800">总面积:</span>
+                        <div class="flex items-center">
+                            <span id="totalAreaResult" class="result-highlight">0.00</span>
+                            <span id="totalAreaUnit" class="ml-1 text-gray-700">m²</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 瓷砖规格模块 -->
+            <div class="card lg:col-span-1">
+                <div class="flex items-center mb-4">
+                    <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center mr-3">
+                        <i class="fa fa-th text-green-600"></i>
+                    </div>
+                    <h2 class="text-xl font-semibold text-gray-800">瓷砖规格</h2>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">瓷砖类型</label>
+                    <div class="flex space-x-4 mb-4">
+                        <label class="inline-flex items-center">
+                            <input type="radio" name="tileType" value="floor" class="form-radio text-green-600" checked>
+                            <span class="ml-2 text-sm text-gray-700">地面砖</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input type="radio" name="tileType" value="wall" class="form-radio text-green-600">
+                            <span class="ml-2 text-sm text-gray-700">外墙砖</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">预设规格</label>
+                    <div id="presetTiles" class="grid grid-cols-2 gap-2">
+                        <!-- 预设规格按钮将通过JS动态生成 -->
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="flex justify-between mb-2">
+                        <label class="form-label">自定义规格</label>
+                        <span class="text-xs text-gray-500">单位: 毫米</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="form-label">长度</label>
+                            <div class="relative">
+                                <input type="number" id="customTileLength" class="form-input" placeholder="输入长度" min="0" step="1">
+                                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                    <span class="text-gray-500">mm</span>
+                                </div>
+                            </div>
+                            <p class="form-error hidden">请输入有效的长度</p>
+                        </div>
+                        <div>
+                            <label class="form-label">宽度</label>
+                            <div class="relative">
+                                <input type="number" id="customTileWidth" class="form-input" placeholder="输入宽度" min="0" step="1">
+                                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                    <span class="text-gray-500">mm</span>
+                                </div>
+                            </div>
+                            <p class="form-error hidden">请输入有效的宽度</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 p-4 bg-green-50 rounded-lg">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-medium text-gray-800">单块瓷砖面积:</span>
+                        <div class="flex items-center">
+                            <span id="singleTileArea" class="text-lg font-medium text-green-600">0.00</span>
+                            <span class="ml-1 text-gray-700">m²</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="font-medium text-gray-800">瓷砖尺寸:</span>
+                        <span id="tileDimensions" class="text-lg font-medium text-green-600">0 × 0 mm</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 用量计算模块 -->
+            <div class="card lg:col-span-1">
+                <div class="flex items-center mb-4">
+                    <div class="w-8 h-8 rounded-full bg-yellow-100 flex items-center justify-center mr-3">
+                        <i class="fa fa-calculator text-yellow-600"></i>
+                    </div>
+                    <h2 class="text-xl font-semibold text-gray-800">用量计算</h2>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">损耗率设置</label>
+                    <div class="flex items-center">
+                        <input type="number" id="wasteRate" min="0" max="100" step="1" value="0" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-sm">
+                        <span class="ml-2 text-sm font-medium text-gray-700">%</span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">每箱瓷砖数量</label>
+                    <div class="relative">
+                        <input type="number" id="tilesPerBox" class="form-input" placeholder="输入每箱数量" min="1" step="1" value="1">
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                            <span class="text-gray-500">块/箱</span>
+                        </div>
+                    </div>
+                    <p class="form-error hidden">请输入有效的数量</p>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">客户信息 (可选)</label>
+                    <input type="text" id="customerName" class="form-input" placeholder="输入客户名称">
+                </div>
+
+                <button type="button" id="calculateBtn" class="btn-accent w-full mb-6">
+                    <i class="fa fa-calculator mr-1"></i> 开始计算
+                </button>
+
+                <div id="calculationResults" class="p-4 bg-yellow-50 rounded-lg hidden animate-fade-in">
+                    <h3 class="font-medium text-gray-800 mb-3">计算结果</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">基础用砖数:</span>
+                            <span id="baseTiles" class="font-medium">0 块</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">损耗用砖数:</span>
+                            <span id="wasteTiles" class="font-medium">0 块</span>
+                        </div>
+                        <div class="border-t border-yellow-200 my-1"></div>
+                        <div class="flex justify-between">
+                            <span class="font-medium text-gray-800">总用砖数:</span>
+                            <span id="totalTiles" class="font-bold text-yellow-600">0 块</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="font-medium text-gray-800">所需箱数:</span>
+                            <span id="totalBoxes" class="font-bold text-yellow-600">0 箱</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 历史记录模块 -->
+        <div class="card mb-8">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center mr-3">
+                        <i class="fa fa-history text-purple-600"></i>
+                    </div>
+                    <h2 class="text-xl font-semibold text-gray-800">计算历史</h2>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <div class="relative" id="exportDropdownContainer">
+                        <button id="exportHistoryBtn" class="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            <i class="fa fa-download mr-1"></i>
+                            导出
+                            <i class="fa fa-chevron-down ml-1 text-xs"></i>
+                        </button>
+                        <div id="exportDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10">
+                            <button id="exportSelectedBtn" class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fa fa-check-square-o mr-2"></i>导出选中记录
+                            </button>
+                            <div class="border-t border-gray-200 my-1"></div>
+                            <button class="export-format block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" data-format="csv">
+                                <i class="fa fa-file-text-o mr-2"></i>导出全部CSV
+                            </button>
+                            <button class="export-format block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" data-format="excel">
+                                <i class="fa fa-file-excel-o mr-2"></i>导出全部Excel
+                            </button>
+                            <button class="export-format block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" data-format="pdf">
+                                <i class="fa fa-file-pdf-o mr-2"></i>导出全部PDF
+                            </button>
+                        </div>
+                    </div>
+                    <button id="printHistoryBtn" class="inline-flex items-center px-3 py-1.5 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        <i class="fa fa-print mr-1"></i>
+                        打印
+                    </button>
+                    <button type="button" id="clearHistoryBtn" class="text-sm text-gray-600 hover:text-gray-800">
+                        <i class="fa fa-trash mr-1"></i> 清空历史
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <div class="flex items-center">
+                                    <input id="selectAllRecords" type="checkbox" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                    <label for="selectAllRecords" class="ml-2 block text-xs text-gray-500">全选</label>
+                                </div>
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">客户名称</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">总面积</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">瓷砖规格</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">损耗率</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">总用砖数</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">所需箱数</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">区域信息</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">时间</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody" class="bg-white divide-y divide-gray-200">
+                        <!-- 历史记录将通过JS动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="noHistoryMessage" class="text-center py-8 text-gray-500">
+                <i class="fa fa-info-circle text-2xl mb-2"></i>
+                <p>暂无计算历史记录</p>
+            </div>
+            
+            <!-- 分页控件 -->
+            <div class="flex items-center justify-between px-4 py-3 bg-white border-t border-gray-200 sm:px-6">
+                <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-sm text-gray-700">
+                            显示第 <span id="startRange" class="font-medium">1</span> 至 <span id="endRange" class="font-medium">10</span> 条，共 <span id="totalItems" class="font-medium">0</span> 条记录
+                        </p>
+                    </div>
+                    <div>
+                        <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                            <button id="prevPage" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span class="sr-only">上一页</span>
+                                <i class="fa fa-chevron-left"></i>
+                            </button>
+                            <div id="pageButtons" class="flex">
+                                <!-- 页码按钮将通过JS动态生成 -->
+                            </div>
+                            <button id="nextPage" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span class="sr-only">下一页</span>
+                                <i class="fa fa-chevron-right"></i>
+                            </button>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部信息 -->
+        <footer class="text-center text-gray-500 text-sm">
+            <p>© 2025 瓷砖用量计算器 - 为瓷砖销售商家提供精准计算</p>
+        </footer>
+    </div>
+
+    <!-- 通知提示 -->
+    <div id="notification" class="fixed bottom-4 right-4 px-4 py-3 rounded-md shadow-lg transform translate-y-full opacity-0 transition-all duration-300 flex items-center z-50">
+        <i id="notificationIcon" class="fa mr-2"></i>
+        <span id="notificationMessage"></span>
+    </div>
+
+    <script>
+        // 全局变量
+        let areaUnit = 'm';
+        let totalArea = 0;
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('=== 瓷砖计算器初始化开始 ===');
+            
+            // 初始化预设瓷砖规格
+            renderPresetTiles('floor');
+            
+            // 添加事件监听
+            setupEventListeners();
+            
+            // 加载历史记录
+            loadHistory();
+            
+            // 初始化分页功能
+            initPagination();
+            
+            console.log('=== 瓷砖计算器初始化完成 ===');
+        });
+        
+        // 全局函数：开始编辑区域名称
+        function startEditAreaName(areaIndex) {
+            console.log(`点击区域${areaIndex}名称，切换到编辑模式`);
+            const areaNameDisplay = document.getElementById(`areaNameDisplay${areaIndex}`);
+            const areaNameInput = document.getElementById(`areaNameInput${areaIndex}`);
+            
+            if (areaNameDisplay && areaNameInput) {
+                areaNameDisplay.classList.add('hidden');
+                areaNameInput.classList.remove('hidden');
+                areaNameInput.value = areaNameDisplay.textContent.trim().replace(`区域 ${areaIndex}`, '').trim() || `区域 ${areaIndex}`;
+                areaNameInput.focus();
+            }
+        }
+        
+        // 全局函数：保存区域名称
+        function saveAreaName(areaIndex) {
+            console.log(`区域${areaIndex}名称输入框失去焦点，保存名称`);
+            const areaNameDisplay = document.getElementById(`areaNameDisplay${areaIndex}`);
+            const areaNameInput = document.getElementById(`areaNameInput${areaIndex}`);
+            
+            if (areaNameDisplay && areaNameInput) {
+                const newName = areaNameInput.value.trim() || `区域 ${areaIndex}`;
+                
+                // 清空内容并重新设置
+                areaNameDisplay.innerHTML = '';
+                areaNameDisplay.textContent = newName + ' ';
+                
+                // 创建并添加编辑图标
+                const editIcon = document.createElement('i');
+                editIcon.className = 'fa fa-pencil text-xs ml-1 text-gray-400';
+                areaNameDisplay.appendChild(editIcon);
+                
+                // 显示名称，隐藏输入框
+                areaNameDisplay.classList.remove('hidden');
+                areaNameInput.classList.add('hidden');
+                
+                // 重新绑定点击事件
+                areaNameDisplay.onclick = function() {
+                    startEditAreaName(areaIndex);
+                };
+            }
+        }
+
+        // 设置事件监听 - 简化版本
+        function setupEventListeners() {
+            console.log('=== 设置事件监听开始 ===');
+            
+            // 区域1输入类型切换
+            const inputTypeDimensions = document.getElementById('inputType_dimensions');
+            const inputTypeArea = document.getElementById('inputType_area');
+            const dimensionsInput = document.getElementById('dimensionsInput');
+            const areaInput = document.getElementById('areaInput');
+            
+            if (inputTypeDimensions && inputTypeArea && dimensionsInput && areaInput) {
+                console.log('找到区域1输入类型切换元素');
+                
+                // 移除可能存在的旧事件监听器
+                inputTypeDimensions.onchange = null;
+                inputTypeArea.onchange = null;
+                
+                inputTypeDimensions.addEventListener('change', function() {
+                    console.log('切换到长宽输入模式');
+                    dimensionsInput.classList.remove('hidden');
+                    areaInput.classList.add('hidden');
+                    calculateArea1();
+                });
+                
+                inputTypeArea.addEventListener('change', function() {
+                    console.log('切换到面积输入模式');
+                    dimensionsInput.classList.add('hidden');
+                    areaInput.classList.remove('hidden');
+                    calculateArea1();
+                });
+            }
+            
+            // 区域1长宽输入
+            const length1 = document.getElementById('length1');
+            const width1 = document.getElementById('width1');
+            
+            if (length1 && width1) {
+                console.log('找到区域1长宽输入元素');
+                
+                // 移除可能存在的旧事件监听器
+                length1.oninput = null;
+                width1.oninput = null;
+                
+                // 添加新的事件监听器
+                length1.addEventListener('input', function() {
+                    console.log('区域1长度输入变化:', this.value);
+                    calculateArea1();
+                });
+                
+                width1.addEventListener('input', function() {
+                    console.log('区域1宽度输入变化:', this.value);
+                    calculateArea1();
+                });
+            }
+            
+            // 区域1面积输入
+            const area1 = document.getElementById('area1');
+            
+            if (area1) {
+                console.log('找到区域1面积输入元素');
+                
+                // 移除可能存在的旧事件监听器
+                area1.oninput = null;
+                area1.onchange = null;
+                
+                // 添加新的事件监听器
+                area1.addEventListener('input', function() {
+                    console.log('区域1面积输入变化:', this.value);
+                    calculateArea1();
+                });
+            }
+            
+            // 初始化区域1的名称编辑功能 - 确保在DOM加载完成后执行
+            setTimeout(function() {
+                const areaNameDisplay1 = document.getElementById('areaNameDisplay1');
+                const areaNameInput1 = document.getElementById('areaNameInput1');
+                
+                if (areaNameDisplay1 && areaNameInput1) {
+                    console.log('区域1名称编辑功能初始化完成');
+                }
+            }, 100);
+            
+            // 面积单位切换
+            document.querySelectorAll('input[name="areaUnit"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    areaUnit = this.value;
+                    updateUnitDisplay();
+                    calculateArea1();
+                });
+            });
+            
+            // 空间类型切换
+            document.querySelectorAll('input[name="spaceType"]').forEach(radio => {
+                radio.addEventListener('change', handleSpaceTypeChange);
+            });
+            
+            // 不规则空间计算方式切换
+            document.querySelectorAll('input[name="irregularType"]').forEach(radio => {
+                radio.addEventListener('change', handleIrregularTypeChange);
+            });
+            
+            // 计算四边形面积
+            document.getElementById('calculateQuadArea').addEventListener('click', calculateQuadrilateralArea);
+            
+            // 添加区域
+            document.getElementById('addAreaBtn').addEventListener('click', addAreaInput);
+            
+            // 清空区域
+            document.getElementById('clearAreasBtn').addEventListener('click', clearAreas);
+            
+            // 瓷砖类型切换
+            document.querySelectorAll('input[name="tileType"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    renderPresetTiles(this.value);
+                });
+            });
+            
+            // 自定义瓷砖规格
+            document.getElementById('customTileLength').addEventListener('input', updateTileArea);
+            document.getElementById('customTileWidth').addEventListener('input', updateTileArea);
+            
+            // 损耗率
+
+            
+            // 计算按钮
+            document.getElementById('calculateBtn').addEventListener('click', calculate);
+            
+            // 清空历史记录
+            document.getElementById('clearHistoryBtn').addEventListener('click', clearHistory);
+            
+            // 导出历史记录
+            // 导出按钮下拉菜单
+            const exportHistoryBtn = document.getElementById('exportHistoryBtn');
+            const exportDropdown = document.getElementById('exportDropdown');
+            
+            exportHistoryBtn.addEventListener('click', function() {
+                exportDropdown.classList.toggle('hidden');
+            });
+            
+            // 点击其他地方关闭下拉菜单
+            document.addEventListener('click', function(event) {
+                if (!document.getElementById('exportDropdownContainer').contains(event.target)) {
+                    exportDropdown.classList.add('hidden');
+                }
+            });
+            
+            // 导出格式按钮事件
+            document.querySelectorAll('.export-format').forEach(button => {
+                button.addEventListener('click', function() {
+                    const format = this.getAttribute('data-format');
+                    exportHistory(format, null); // 导出全部记录
+                    exportDropdown.classList.add('hidden');
+                });
+            });
+            
+            // 导出选中记录按钮事件
+            document.getElementById('exportSelectedBtn').addEventListener('click', function() {
+                const selectedIndices = getSelectedRecordIndices();
+                if (selectedIndices.length === 0) {
+                    showNotification('warning', '请先选择要导出的记录');
+                    return;
+                }
+                
+                // 显示格式选择对话框
+                showExportFormatDialog(selectedIndices);
+                exportDropdown.classList.add('hidden');
+            });
+            
+            // 全选/取消全选功能
+            document.getElementById('selectAllRecords').addEventListener('change', function() {
+                const isChecked = this.checked;
+                document.querySelectorAll('.record-checkbox').forEach(checkbox => {
+                    checkbox.checked = isChecked;
+                });
+            });
+            
+            // 单个记录选择功能
+            document.addEventListener('change', function(event) {
+                if (event.target.classList.contains('record-checkbox')) {
+                    // 检查是否所有记录都被选中
+                    const allChecked = Array.from(document.querySelectorAll('.record-checkbox')).every(cb => cb.checked);
+                    document.getElementById('selectAllRecords').checked = allChecked;
+                }
+            });
+            
+            // 打印按钮事件
+            document.getElementById('printHistoryBtn').addEventListener('click', printHistory);
+        }
+        
+        // 计算区域1面积 - 完全重新实现
+        function calculateArea1() {
+            console.log('=== 计算区域1面积开始 ===');
+            
+            try {
+                // 直接获取选中的输入类型
+                const dimensionsChecked = document.getElementById('inputType_dimensions').checked;
+                const areaResult = document.getElementById('areaResult1');
+                
+                if (!areaResult) {
+                    console.error('找不到面积结果显示元素');
+                    return;
+                }
+                
+                console.log('当前输入类型: dimensions =', dimensionsChecked);
+                
+                let calculatedArea = 0;
+                
+                if (dimensionsChecked) {
+                    // 长宽输入模式
+                    const length1 = document.getElementById('length1');
+                    const width1 = document.getElementById('width1');
+                    
+                    if (!length1 || !width1) {
+                        console.error('找不到长宽输入元素');
+                        return;
+                    }
+                    
+                    const length = parseFloat(length1.value) || 0;
+                    const width = parseFloat(width1.value) || 0;
+                    
+                    console.log('长宽输入:', length, width);
+                    
+                    if (length > 0 && width > 0) {
+                        if (areaUnit === 'm') {
+                            calculatedArea = length * width;
+                        } else {
+                            calculatedArea = (length / 1000) * (width / 1000);
+                        }
+                        console.log('计算面积 (长宽):', calculatedArea);
+                    }
+                } else {
+                    // 直接输入面积模式
+                    const area1 = document.getElementById('area1');
+                    
+                    if (!area1) {
+                        console.error('找不到面积输入元素');
+                        return;
+                    }
+                    
+                    const areaValue = parseFloat(area1.value) || 0;
+                    console.log('直接面积输入:', areaValue);
+                    
+                    if (areaValue > 0) {
+                        calculatedArea = areaValue;
+                        
+                        // 如果单位是毫米，需要转换为平方米
+                        if (areaUnit === 'mm') {
+                            calculatedArea = areaValue / 1000000;
+                        }
+                        console.log('计算面积 (直接):', calculatedArea);
+                    }
+                }
+                
+                // 更新显示
+                const displayArea = calculatedArea.toFixed(2);
+                console.log('更新区域1面积显示为:', displayArea);
+                areaResult.textContent = displayArea;
+                
+                // 立即更新总面积
+                console.log('区域1计算完成，准备更新总面积');
+                updateTotalArea();
+                
+            } catch (error) {
+                console.error('计算区域1面积时出错:', error);
+            }
+            
+            console.log('=== 计算区域1面积完成 ===');
+        }
+        
+        // 更新单位显示
+        function updateUnitDisplay() {
+            const unitText = areaUnit === 'm' ? 'm' : 'mm';
+            const areaUnitText = areaUnit === 'm' ? 'm²' : 'mm²';
+            
+            // 更新所有区域的单位显示
+            document.querySelectorAll('.area-unit').forEach(el => {
+                el.textContent = unitText;
+            });
+            
+            document.querySelectorAll('.area-unit-text').forEach(el => {
+                el.textContent = areaUnitText;
+            });
+            
+            // 更新四边形单位显示
+            document.querySelectorAll('.quad-unit').forEach(el => {
+                el.textContent = unitText;
+            });
+            
+            document.querySelectorAll('.quad-area-unit').forEach(el => {
+                el.textContent = areaUnitText;
+            });
+            
+            // 更新总面积单位显示
+            document.getElementById('totalAreaUnit').textContent = areaUnitText;
+        }
+        
+        // 更新总面积 - 重新实现
+        function updateTotalArea() {
+            console.log('=== 更新总面积开始 ===');
+            
+            try {
+                const spaceTypeRadio = document.querySelector('input[name="spaceType"]:checked');
+                
+                if (!spaceTypeRadio) {
+                    console.error('找不到选中的空间类型');
+                    return;
+                }
+                
+                const spaceType = spaceTypeRadio.value;
+                console.log('当前空间类型:', spaceType);
+                
+                let totalArea = 0;
+                
+                if (spaceType === 'irregular') {
+                    const irregularTypeRadio = document.querySelector('input[name="irregularType"]:checked');
+                    
+                    if (!irregularTypeRadio) {
+                        console.error('找不到选中的不规则空间计算方式');
+                        return;
+                    }
+                    
+                    const irregularType = irregularTypeRadio.value;
+                    console.log('当前不规则空间计算方式:', irregularType);
+                    
+                    if (irregularType === 'quadrilateral') {
+                        // 使用四边形面积
+                        const quadAreaResult = document.querySelector('.quad-area-result');
+                        if (quadAreaResult) {
+                            totalArea = parseFloat(quadAreaResult.textContent) || 0;
+                            console.log('四边形面积:', totalArea);
+                        }
+                        // 加上其他添加的区域面积
+                        const areasSum = calculateAllAreasSum();
+                        totalArea += areasSum;
+                        console.log('添加的区域面积总和:', areasSum);
+                    } else {
+                        // 使用分割法（多个矩形面积之和）
+                        totalArea = calculateAllAreasSum();
+                    }
+                } else {
+                    // 规则矩形空间或直接输入面积
+                    totalArea = calculateAllAreasSum();
+                }
+                
+                console.log('计算的总面积:', totalArea);
+                
+                // 更新显示
+                const totalAreaResult = document.getElementById('totalAreaResult');
+                if (totalAreaResult) {
+                    totalAreaResult.textContent = totalArea.toFixed(2);
+                    console.log('更新总面积显示为:', totalArea.toFixed(2));
+                } else {
+                    console.error('找不到总面积显示元素');
+                }
+                
+                // 触发自定义事件
+                const event = new CustomEvent('totalAreaUpdated', { 
+                    detail: { totalArea: totalArea } 
+                });
+                document.dispatchEvent(event);
+                
+            } catch (error) {
+                console.error('更新总面积时出错:', error);
+            }
+            
+            console.log('=== 更新总面积完成 ===');
+        }
+        
+        // 计算所有区域面积之和 - 重新实现
+        function calculateAllAreasSum() {
+            console.log('=== 计算所有区域面积之和开始 ===');
+            
+            let sum = 0;
+            
+            try {
+                // 首先获取区域1的面积
+                const areaResult1 = document.getElementById('areaResult1');
+                if (areaResult1) {
+                    const area1 = parseFloat(areaResult1.textContent) || 0;
+                    console.log('区域1面积:', area1);
+                    sum += area1;
+                } else {
+                    console.error('找不到区域1面积结果元素');
+                }
+                
+                // 然后获取其他添加的区域面积
+                const otherAreaResults = document.querySelectorAll('.area-result');
+                console.log('找到的其他区域面积结果元素数量:', otherAreaResults.length);
+                
+                otherAreaResults.forEach((result, index) => {
+                    const area = parseFloat(result.textContent) || 0;
+                    console.log(`其他区域${index + 1}面积:`, area);
+                    sum += area;
+                });
+                
+                console.log('所有区域面积总和:', sum);
+                
+            } catch (error) {
+                console.error('计算所有区域面积之和时出错:', error);
+            }
+            
+            console.log('=== 计算所有区域面积之和完成 ===');
+            return sum;
+        }
+        
+        // 处理空间类型变化
+        function handleSpaceTypeChange() {
+            const spaceType = this.value;
+            const irregularTypeContainer = document.getElementById('irregularTypeContainer');
+            const quadrilateralContainer = document.getElementById('quadrilateralContainer');
+            const areaInputsContainer = document.getElementById('areaInputsContainer');
+            const addAreaBtn = document.getElementById('addAreaBtn');
+            
+            if (spaceType === 'irregular') {
+                irregularTypeContainer.classList.remove('hidden');
+                handleIrregularTypeChange(); // 触发计算方式切换
+                addAreaBtn.textContent = '添加矩形区域';
+                addAreaBtn.classList.add('animate-pulse-light');
+            } else {
+                irregularTypeContainer.classList.add('hidden');
+                quadrilateralContainer.classList.add('hidden');
+                addAreaBtn.textContent = '添加区域';
+                addAreaBtn.classList.remove('animate-pulse-light');
+            }
+            
+            // 重新计算总面积
+            updateTotalArea();
+        }
+        
+        // 处理不规则空间计算方式变化
+        function handleIrregularTypeChange() {
+            const irregularType = document.querySelector('input[name="irregularType"]:checked').value;
+            const quadrilateralContainer = document.getElementById('quadrilateralContainer');
+            const areaInputsContainer = document.getElementById('areaInputsContainer');
+            
+            if (irregularType === 'quadrilateral') {
+                quadrilateralContainer.classList.remove('hidden');
+                areaInputsContainer.classList.remove('hidden'); // 保持区域输入容器可见，允许添加其他区域
+            } else {
+                quadrilateralContainer.classList.add('hidden');
+                areaInputsContainer.classList.remove('hidden');
+            }
+            
+            // 重新计算总面积
+            updateTotalArea();
+        }
+        
+        // 计算四边形面积
+        function calculateQuadrilateralArea() {
+            const sideA = parseFloat(document.getElementById('sideA').value) || 0;
+            const sideB = parseFloat(document.getElementById('sideB').value) || 0;
+            const sideC = parseFloat(document.getElementById('sideC').value) || 0;
+            const sideD = parseFloat(document.getElementById('sideD').value) || 0;
+            const diagonal = parseFloat(document.getElementById('diagonal').value) || 0;
+            
+            // 验证输入
+            if (sideA <= 0 || sideB <= 0 || sideC <= 0 || sideD <= 0 || diagonal <= 0) {
+                showNotification('error', '请输入所有边长和对角线长度');
+                return;
+            }
+            
+            // 检查三角形不等式
+            if (sideA + sideB <= diagonal || sideA + diagonal <= sideB || sideB + diagonal <= sideA) {
+                showNotification('error', '边长A、B和对角线无法构成三角形');
+                return;
+            }
+            
+            if (sideC + sideD <= diagonal || sideC + diagonal <= sideD || sideD + diagonal <= sideC) {
+                showNotification('error', '边长C、D和对角线无法构成三角形');
+                return;
+            }
+            
+            // 使用海伦公式计算两个三角形的面积
+            const area1 = calculateTriangleArea(sideA, sideB, diagonal);
+            const area2 = calculateTriangleArea(sideC, sideD, diagonal);
+            
+            // 总面积
+            const totalArea = area1 + area2;
+            
+            // 获取当前单位
+            const unit = document.querySelector('input[name="areaUnit"]:checked').value;
+            let displayArea = totalArea;
+            
+            if (unit === 'mm') {
+                displayArea = totalArea / 1000000;
+            }
+            
+            // 更新显示
+            document.querySelector('.quad-area-result').textContent = displayArea.toFixed(2);
+            
+            // 更新总面积
+            updateTotalArea();
+            
+            showNotification('success', '四边形面积计算完成');
+        }
+        
+        // 使用海伦公式计算三角形面积
+        function calculateTriangleArea(a, b, c) {
+            const s = (a + b + c) / 2;
+            return Math.sqrt(s * (s - a) * (s - b) * (s - c));
+        }
+        
+        // 添加区域输入框
+        function addAreaInput() {
+            // 简化版本，只添加一个基本的区域
+            const areaGroups = document.querySelectorAll('.area-input-group');
+            const newIndex = areaGroups.length + 1;
+            
+            const newGroup = document.createElement('div');
+            newGroup.className = 'area-input-group mb-4 p-3 border border-gray-200 rounded-md bg-gray-50 animate-fade-in';
+            newGroup.innerHTML = `
+                <div class="flex justify-between mb-2">
+                    <div class="flex items-center">
+                        <div class="relative" style="min-width: 80px;">
+                            <div id="areaNameDisplay${newIndex}" class="text-sm font-medium text-gray-700 cursor-pointer hover:text-primary flex items-center bg-white border border-gray-300 rounded px-2 py-1" onclick="startEditAreaName(${newIndex})">
+                                区域 ${newIndex}
+                                <i class="fa fa-pencil text-xs ml-1 text-gray-400"></i>
+                            </div>
+                            <input type="text" id="areaNameInput${newIndex}" class="form-input text-sm font-medium hidden absolute top-0 left-0 w-full z-10" placeholder="输入名称" maxlength="10" onblur="saveAreaName(${newIndex})" onkeypress="if(event.key=='Enter') saveAreaName(${newIndex})">
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <div class="flex items-center">
+                            <label class="inline-flex items-center">
+                                <input type="radio" name="inputType_${newIndex}" value="dimensions" class="form-radio text-blue-600" checked>
+                                <span class="ml-1 text-xs text-gray-700">长宽</span>
+                            </label>
+                            <label class="inline-flex items-center ml-2">
+                                <input type="radio" name="inputType_${newIndex}" value="area" class="form-radio text-green-600">
+                                <span class="ml-1 text-xs text-gray-700">面积</span>
+                            </label>
+                        </div>
+                        <button type="button" class="text-red-500 hover:text-red-700 text-sm delete-area">
+                            <i class="fa fa-trash"></i> 删除
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 长宽输入 -->
+                <div class="dimensions-input grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="form-label">长度</label>
+                        <div class="relative">
+                            <input type="number" class="form-input area-length" placeholder="输入长度" min="0" step="0.01">
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                <span class="text-gray-500 area-unit">${areaUnit}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label">宽度</label>
+                        <div class="relative">
+                            <input type="number" class="form-input area-width" placeholder="输入宽度" min="0" step="0.01">
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                <span class="text-gray-500 area-unit">${areaUnit}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 面积输入 -->
+                <div class="area-input hidden">
+                    <label class="form-label">面积</label>
+                    <div class="relative">
+                        <input type="number" class="form-input direct-area" placeholder="直接输入面积" min="0" step="0.01">
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                            <span class="text-gray-500 area-unit-text">${areaUnit === 'm' ? 'm²' : 'mm²'}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-2 text-right">
+                    <span class="text-sm text-gray-600">区域面积: </span>
+                    <span class="text-sm font-medium text-primary area-result">0.00</span>
+                    <span class="text-sm text-gray-600 area-unit-text">${areaUnit === 'm' ? 'm²' : 'mm²'}</span>
+                </div>
+            `;
+            
+            document.getElementById('areaInputsContainer').appendChild(newGroup);
+            
+            // 添加事件监听
+            const deleteBtn = newGroup.querySelector('.delete-area');
+            deleteBtn.addEventListener('click', function() {
+                newGroup.remove();
+                updateTotalArea();
+            });
+            
+            // 为新添加的区域设置名称编辑功能
+            const newAreaNameDisplay = newGroup.querySelector(`#areaNameDisplay${newIndex}`);
+            const newAreaNameInput = newGroup.querySelector(`#areaNameInput${newIndex}`);
+            
+            if (newAreaNameDisplay && newAreaNameInput) {
+                // 设置点击事件
+                newAreaNameDisplay.onclick = function() {
+                    startEditAreaName(newIndex);
+                };
+                
+                // 设置输入框事件
+                newAreaNameInput.onblur = function() {
+                    saveAreaName(newIndex);
+                };
+                
+                newAreaNameInput.onkeypress = function(e) {
+                    if (e.key === 'Enter') {
+                        saveAreaName(newIndex);
+                    }
+                };
+            }
+            
+// 移除重复的事件监听器
+            
+            // 输入类型切换
+            const inputTypeRadios = newGroup.querySelectorAll(`input[name="inputType_${newIndex}"]`);
+            inputTypeRadios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const dimensionsInput = newGroup.querySelector('.dimensions-input');
+                    const areaInput = newGroup.querySelector('.area-input');
+                    
+                    if (this.value === 'dimensions') {
+                        dimensionsInput.classList.remove('hidden');
+                        areaInput.classList.add('hidden');
+                    } else {
+                        dimensionsInput.classList.add('hidden');
+                        areaInput.classList.remove('hidden');
+                    }
+                });
+            });
+            
+            // 输入事件
+            const lengthInput = newGroup.querySelector('.area-length');
+            const widthInput = newGroup.querySelector('.area-width');
+            const directAreaInput = newGroup.querySelector('.direct-area');
+            const areaResult = newGroup.querySelector('.area-result');
+            
+            // 长宽输入事件
+            lengthInput.addEventListener('input', updateNewArea);
+            widthInput.addEventListener('input', updateNewArea);
+            
+            // 直接面积输入事件
+            directAreaInput.addEventListener('input', updateNewArea);
+            directAreaInput.addEventListener('change', updateNewArea);
+            directAreaInput.addEventListener('blur', updateNewArea);
+            
+            // 输入类型切换事件
+            inputTypeRadios.forEach(radio => {
+                radio.addEventListener('change', updateNewArea);
+            });
+            
+            // 更新新区域面积的函数
+            function updateNewArea() {
+                console.log(`=== 更新新区域${newIndex}面积开始 ===`);
+                
+                try {
+                    const inputTypeRadio = newGroup.querySelector(`input[name="inputType_${newIndex}"]:checked`);
+                    
+                    if (!inputTypeRadio) {
+                        console.error(`找不到新区域${newIndex}选中的输入类型`);
+                        return;
+                    }
+                    
+                    const inputType = inputTypeRadio.value;
+                    console.log(`新区域${newIndex}当前输入类型:`, inputType);
+                    
+                    let calculatedArea = 0;
+                    
+                    if (inputType === 'dimensions') {
+                        const length = parseFloat(lengthInput.value) || 0;
+                        const width = parseFloat(widthInput.value) || 0;
+                        
+                        console.log(`新区域${newIndex}长宽输入:`, length, width);
+                        
+                        if (length > 0 && width > 0) {
+                            if (areaUnit === 'm') {
+                                calculatedArea = length * width;
+                            } else {
+                                calculatedArea = (length / 1000) * (width / 1000);
+                            }
+                            console.log(`新区域${newIndex}计算面积 (长宽):`, calculatedArea);
+                        }
+                    } else {
+                        // 直接输入面积
+                        const areaValue = parseFloat(directAreaInput.value) || 0;
+                        
+                        console.log(`新区域${newIndex}直接面积输入:`, areaValue);
+                        
+                        if (areaValue > 0) {
+                            calculatedArea = areaValue;
+                            
+                            // 如果单位是毫米，需要转换为平方米
+                            if (areaUnit === 'mm') {
+                                calculatedArea = areaValue / 1000000;
+                            }
+                            console.log(`新区域${newIndex}计算面积 (直接):`, calculatedArea);
+                        }
+                    }
+                    
+                    // 更新显示
+                    const displayArea = calculatedArea.toFixed(2);
+                    console.log(`更新新区域${newIndex}面积显示为:`, displayArea);
+                    areaResult.textContent = displayArea;
+                    
+                    // 更新总面积
+                    console.log(`新区域${newIndex}计算完成，更新总面积`);
+                    updateTotalArea();
+                    
+                } catch (error) {
+                    console.error(`更新新区域${newIndex}面积时出错:`, error);
+                }
+                
+                console.log(`=== 更新新区域${newIndex}面积完成 ===`);
+            }
+        }
+        
+        // 清空所有区域
+        function clearAreas() {
+            // 保留第一个区域，清空其他区域
+            const areaGroups = document.querySelectorAll('.area-input-group');
+            
+            if (areaGroups.length > 1) {
+                for (let i = areaGroups.length - 1; i > 0; i--) {
+                    areaGroups[i].remove();
+                }
+            }
+            
+            // 清空第一个区域的输入
+            document.getElementById('length1').value = '';
+            document.getElementById('width1').value = '';
+            document.getElementById('area1').value = '';
+            document.getElementById('areaResult1').textContent = '0.00';
+            
+            // 清空四边形边长测量的内容
+            document.getElementById('sideA').value = '';
+            document.getElementById('sideB').value = '';
+            document.getElementById('sideC').value = '';
+            document.getElementById('sideD').value = '';
+            document.getElementById('diagonal').value = '';
+            document.querySelector('.quad-area-result').textContent = '0.00';
+            
+            // 更新总面积
+            updateTotalArea();
+            
+            // 显示通知
+            showNotification('success', '已清空所有区域');
+        }
+        
+        // 渲染预设瓷砖规格
+        function renderPresetTiles(type) {
+            const presetTiles = {
+                floor: [
+                    { length: 800, width: 800, label: '800×800mm' },
+                    { length: 600, width: 1200, label: '600×1200mm' },
+                    { length: 750, width: 1500, label: '750×1500mm' },
+                    { length: 900, width: 1800, label: '900×1800mm' }
+                ],
+                wall: [
+                    { length: 55, width: 235, label: '55×235mm' },
+                    { length: 60, width: 227, label: '60×227mm' },
+                    { length: 100, width: 300, label: '100×300mm' },
+                    { length: 300, width: 600, label: '300×600mm' }
+                ]
+            };
+            
+            const container = document.getElementById('presetTiles');
+            container.innerHTML = '';
+            
+            presetTiles[type].forEach(tile => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'px-3 py-2 border border-gray-300 rounded-md text-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500';
+                button.textContent = tile.label;
+                button.dataset.length = tile.length;
+                button.dataset.width = tile.width;
+                
+                button.addEventListener('click', function() {
+                    // 移除其他按钮的选中状态
+                    container.querySelectorAll('button').forEach(btn => {
+                        btn.classList.remove('bg-green-100', 'border-green-500');
+                        btn.classList.add('border-gray-300');
+                    });
+                    
+                    // 添加当前按钮的选中状态
+                    button.classList.remove('border-gray-300');
+                    button.classList.add('bg-green-100', 'border-green-500');
+                    
+                    // 设置自定义输入框的值
+                    document.getElementById('customTileLength').value = tile.length;
+                    document.getElementById('customTileWidth').value = tile.width;
+                    
+                    // 更新瓷砖面积
+                    updateTileArea();
+                });
+                
+                container.appendChild(button);
+            });
+            
+            // 默认选中第一个
+            if (container.firstChild) {
+                container.firstChild.click();
+            }
+        }
+        
+        // 更新瓷砖面积
+        function updateTileArea() {
+            const length = parseFloat(document.getElementById('customTileLength').value) || 0;
+            const width = parseFloat(document.getElementById('customTileWidth').value) || 0;
+            
+            if (length > 0 && width > 0) {
+                // 计算平方米面积
+                const area = (length / 1000) * (width / 1000);
+                
+                // 更新显示
+                document.getElementById('singleTileArea').textContent = area.toFixed(4);
+                document.getElementById('tileDimensions').textContent = `${length} × ${width} mm`;
+            }
+        }
+        
+        // 计算用量
+        function calculate() {
+            // 获取总面积
+            const totalArea = parseFloat(document.getElementById('totalAreaResult').textContent);
+            
+            if (!totalArea || totalArea <= 0) {
+                showNotification('error', '请先输入有效的面积');
+                return;
+            }
+            
+            // 获取瓷砖面积
+            const tileArea = parseFloat(document.getElementById('singleTileArea').textContent);
+            
+            if (!tileArea || tileArea <= 0) {
+                showNotification('error', '请先选择或输入有效的瓷砖规格');
+                return;
+            }
+            
+            // 获取损耗率
+            const wasteRate = parseFloat(document.getElementById('wasteRate').value) / 100;
+            
+            // 获取每箱数量
+            const tilesPerBox = parseInt(document.getElementById('tilesPerBox').value);
+            
+            if (!tilesPerBox || tilesPerBox <= 0) {
+                showNotification('error', '请输入有效的每箱瓷砖数量');
+                return;
+            }
+            
+            // 计算基础用砖数（向上取整）
+            const baseTiles = Math.ceil(totalArea / tileArea);
+            
+            // 计算损耗用砖数
+            const wasteTiles = Math.ceil(baseTiles * wasteRate);
+            
+            // 计算总用砖数
+            const totalTiles = baseTiles + wasteTiles;
+            
+            // 计算所需箱数（向上取整）
+            const totalBoxes = Math.ceil(totalTiles / tilesPerBox);
+            
+            // 更新显示
+            document.getElementById('baseTiles').textContent = `${baseTiles} 块`;
+            document.getElementById('wasteTiles').textContent = `${wasteTiles} 块`;
+            document.getElementById('totalTiles').textContent = `${totalTiles} 块`;
+            document.getElementById('totalBoxes').textContent = `${totalBoxes} 箱`;
+            
+            // 显示结果区域
+            document.getElementById('calculationResults').classList.remove('hidden');
+            
+            // 收集所有区域信息 - 简化版本
+            const areas = [];
+            
+            // 区域1
+            const area1Name = document.getElementById('areaNameDisplay1').textContent.trim();
+            const area1Value = parseFloat(document.getElementById('areaResult1').textContent) || 0;
+            if (area1Value > 0) {
+                areas.push({ name: area1Name, area: area1Value.toFixed(2) });
+            }
+            
+            // 区域2-5
+            for (let i = 2; i <= 5; i++) {
+                const areaGroup = document.getElementById(`area${i}Group`);
+                if (areaGroup && areaGroup.style.display !== 'none') {
+                    const areaName = document.getElementById(`areaNameDisplay${i}`).textContent.trim();
+                    const areaResult = areaGroup.querySelector('.area-result');
+                    const areaValue = areaResult ? parseFloat(areaResult.textContent) || 0 : 0;
+                    
+                    if (areaValue > 0) {
+                        areas.push({ name: areaName, area: areaValue.toFixed(2) });
+                    }
+                }
+            }
+            
+            console.log('收集的区域信息:', areas);
+            
+            // 创建历史记录数据对象
+            const historyData = {
+                customerName: document.getElementById('customerName').value || '未命名客户',
+                totalArea: totalArea.toFixed(2),
+                areaUnit: document.getElementById('totalAreaUnit').textContent,
+                tileLength: parseInt(document.getElementById('customTileLength').value),
+                tileWidth: parseInt(document.getElementById('customTileWidth').value),
+                wasteRate: parseInt(document.getElementById('wasteRate').value),
+                tilesPerBox: tilesPerBox,
+                baseTiles: baseTiles,
+                wasteTiles: wasteTiles,
+                totalTiles: totalTiles,
+                totalBoxes: totalBoxes,
+                areas: areas, // 保存所有区域信息
+                timestamp: new Date().toISOString()
+            };
+            
+            console.log('准备保存的历史记录数据:', historyData);
+            
+            // 保存到历史记录
+            saveToHistory(historyData);
+            
+            // 显示通知
+            showNotification('success', '计算完成');
+        }
+        
+        // 保存到历史记录
+        function saveToHistory(data) {
+            // 获取现有历史记录
+            let history = JSON.parse(localStorage.getItem('tileCalculatorHistory') || '[]');
+            
+            // 添加新记录
+            history.unshift(data);
+            
+            // 限制历史记录数量（最多保存50条）
+            if (history.length > 50) {
+                history = history.slice(0, 50);
+            }
+            
+            // 保存到本地存储
+            localStorage.setItem('tileCalculatorHistory', JSON.stringify(history));
+            
+            // 更新历史记录显示
+            renderHistory();
+        }
+        
+        // 加载历史记录
+        function loadHistory() {
+            renderHistory();
+        }
+        
+        // 渲染历史记录
+        // 分页相关变量
+        let currentPage = 1;
+        const recordsPerPage = 10;
+        let totalRecords = 0;
+        
+        function renderHistory() {
+            // 获取历史记录
+            const history = JSON.parse(localStorage.getItem('tileCalculatorHistory') || '[]');
+            totalRecords = history.length;
+            
+            console.log('渲染历史记录，总记录数:', history.length);
+            console.log('历史记录数据:', history);
+            
+            // 清空表格
+            const historyTableBody = document.getElementById('historyTableBody');
+            historyTableBody.innerHTML = '';
+            
+            // 显示或隐藏无历史记录提示
+            const noHistoryMessage = document.getElementById('noHistoryMessage');
+            const paginationControls = document.querySelector('.flex.items-center.justify-between.px-4.py-3');
+            
+            if (history.length === 0) {
+                noHistoryMessage.classList.remove('hidden');
+                paginationControls.classList.add('hidden');
+            } else {
+                noHistoryMessage.classList.add('hidden');
+                paginationControls.classList.remove('hidden');
+                
+                // 计算分页数据
+                const startIndex = (currentPage - 1) * recordsPerPage;
+                const endIndex = Math.min(startIndex + recordsPerPage, history.length);
+                const paginatedHistory = history.slice(startIndex, endIndex);
+                
+                // 更新记录范围显示
+                document.getElementById('startRange').textContent = history.length > 0 ? startIndex + 1 : 0;
+                document.getElementById('endRange').textContent = endIndex;
+                document.getElementById('totalItems').textContent = history.length;
+                
+                // 添加历史记录
+                paginatedHistory.forEach((record, index) => {
+                    const originalIndex = startIndex + index;
+                    const row = document.createElement('tr');
+                    
+                    // 格式化时间
+                    const date = new Date(record.timestamp);
+                    const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+                    
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <input type="checkbox" class="record-checkbox h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" data-index="${originalIndex}">
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">${record.customerName}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">${record.totalArea} ${record.areaUnit}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">${record.tileLength}×${record.tileWidth}mm</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">${record.wasteRate}%</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">${record.totalTiles} 块</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">${record.totalBoxes} 箱</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm text-gray-900">
+                                ${record.areas && record.areas.length > 0 ? 
+                                    record.areas.map(a => `<div class="font-medium">${a.name}: ${a.area} ${record.areaUnit}</div>`).join('') : 
+                                    '<div class="text-gray-400">无区域信息</div>'}
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            ${formattedDate}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <div class="flex space-x-2">
+                                <button type="button" class="text-blue-600 hover:text-blue-900 apply-history" data-index="${originalIndex}">
+                                    应用
+                                </button>
+                                <button type="button" class="text-green-600 hover:text-green-900 edit-history" data-index="${originalIndex}">
+                                    编辑
+                                </button>
+                                <button type="button" class="text-red-600 hover:text-red-900 delete-history" data-index="${originalIndex}">
+                                    删除
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    
+                    historyTableBody.appendChild(row);
+                });
+                
+                // 添加历史记录操作事件监听
+                document.querySelectorAll('.apply-history').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const index = parseInt(this.dataset.index);
+                        applyHistoryRecord(index);
+                    });
+                });
+                
+                document.querySelectorAll('.edit-history').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const index = parseInt(this.dataset.index);
+                        editHistoryRecord(index);
+                    });
+                });
+                
+                document.querySelectorAll('.delete-history').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const index = parseInt(this.dataset.index);
+                        deleteHistoryRecord(index);
+                    });
+                });
+                
+                // 更新分页按钮
+                renderPaginationButtons();
+            }
+        }
+        
+        // 生成分页按钮
+        function renderPaginationButtons() {
+            const pageButtonsContainer = document.getElementById('pageButtons');
+            pageButtonsContainer.innerHTML = '';
+            
+            const totalPages = Math.ceil(totalRecords / recordsPerPage);
+            
+            // 只显示当前页附近的页码
+            const maxVisiblePages = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+            
+            if (endPage - startPage + 1 < maxVisiblePages) {
+                startPage = Math.max(1, endPage - maxVisiblePages + 1);
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                const button = document.createElement('button');
+                button.className = `relative inline-flex items-center px-4 py-2 border text-sm font-medium ${i === currentPage ? 'z-10 bg-blue-50 border-blue-500 text-blue-600' : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'}`;
+                button.textContent = i;
+                button.addEventListener('click', () => {
+                    currentPage = i;
+                    renderHistory();
+                });
+                pageButtonsContainer.appendChild(button);
+            }
+            
+            // 更新上一页/下一页按钮状态
+            document.getElementById('prevPage').disabled = currentPage === 1;
+            document.getElementById('nextPage').disabled = currentPage === totalPages;
+            
+            document.getElementById('prevPage').classList.toggle('opacity-50', currentPage === 1);
+            document.getElementById('nextPage').classList.toggle('opacity-50', currentPage === totalPages);
+        }
+        
+        // 初始化分页事件监听
+        function initPagination() {
+            document.getElementById('prevPage').addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderHistory();
+                }
+            });
+            
+            document.getElementById('nextPage').addEventListener('click', () => {
+                const totalPages = Math.ceil(totalRecords / recordsPerPage);
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderHistory();
+                }
+            });
+        }
+        
+        // 应用历史记录
+        function applyHistoryRecord(index) {
+            // 获取历史记录
+            const history = JSON.parse(localStorage.getItem('tileCalculatorHistory') || '[]');
+            
+            if (history[index]) {
+                const record = history[index];
+                
+                // 设置客户名称
+                document.getElementById('customerName').value = record.customerName;
+                
+                // 设置瓷砖规格
+                document.getElementById('customTileLength').value = record.tileLength;
+                document.getElementById('customTileWidth').value = record.tileWidth;
+                
+                // 更新瓷砖面积
+                updateTileArea();
+                
+                // 设置损耗率
+                document.getElementById('wasteRate').value = record.wasteRate;
+
+                
+                // 设置每箱数量
+                document.getElementById('tilesPerBox').value = record.tilesPerBox;
+                
+                // 清除预设按钮的选中状态
+                document.getElementById('presetTiles').querySelectorAll('button').forEach(btn => {
+                    btn.classList.remove('bg-green-100', 'border-green-500');
+                    btn.classList.add('border-gray-300');
+                });
+                
+                // 恢复区域信息（名称和面积）
+                if (record.areas && record.areas.length > 0) {
+                    record.areas.forEach((areaInfo, index) => {
+                        const areaNum = index + 1;
+                        
+                        // 恢复区域名称
+                        const areaNameDisplay = document.getElementById(`areaNameDisplay${areaNum}`);
+                        if (areaNameDisplay) {
+                            areaNameDisplay.textContent = areaInfo.name;
+                        }
+                        
+                        // 恢复区域面积
+                        if (areaNum === 1) {
+                            // 区域1
+                            document.getElementById('areaResult1').textContent = areaInfo.area;
+                            
+                            // 尝试设置输入值（如果是直接输入面积的模式）
+                            const directAreaInput = document.getElementById('directAreaInput1');
+                            if (directAreaInput && directAreaInput.style.display !== 'none') {
+                                directAreaInput.value = areaInfo.area;
+                            }
+                        } else {
+                            // 其他区域
+                            const areaGroup = document.querySelector(`#area${areaNum}Group`);
+                            if (areaGroup) {
+                                const areaResult = areaGroup.querySelector('.area-result');
+                                if (areaResult) {
+                                    areaResult.textContent = areaInfo.area;
+                                }
+                                
+                                // 尝试设置直接输入面积的值
+                                const directAreaInput = areaGroup.querySelector('.direct-area-input');
+                                if (directAreaInput && directAreaInput.style.display !== 'none') {
+                                    directAreaInput.value = areaInfo.area;
+                                }
+                            }
+                        }
+                    });
+                }
+                
+                // 重新计算总面积
+                calculateTotalArea();
+                
+                // 显示通知
+                showNotification('success', '已应用历史记录，包括区域名称和面积');
+            }
+        }
+        
+        // 编辑历史记录
+        function editHistoryRecord(index) {
+            const history = JSON.parse(localStorage.getItem('tileCalculatorHistory') || '[]');
+            const record = history[index];
+            
+            if (!record) {
+                showNotification('error', '找不到历史记录');
+                return;
+            }
+            
+            // 创建模态框
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md animate-fade-in">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">编辑历史记录</h3>
+                        <button type="button" class="close-modal text-gray-500 hover:text-gray-700">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </div>
+                    <form id="editHistoryForm">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="form-label">客户名称</label>
+                                <input type="text" id="editCustomerName" class="form-input" value="${record.customerName}" placeholder="输入客户名称">
+                            </div>
+                            <div>
+                                <label class="form-label">总面积</label>
+                                <div class="flex space-x-2">
+                                    <input type="number" id="editTotalArea" class="form-input" value="${record.totalArea}" placeholder="输入面积" min="0" step="0.01">
+                                    <input type="text" id="editAreaUnit" class="form-input" value="${record.areaUnit}" readonly style="width: 80px;">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="form-label">瓷砖规格 (mm)</label>
+                                <div class="flex space-x-2">
+                                    <input type="number" id="editTileLength" class="form-input" value="${record.tileLength}" placeholder="长度" min="0" step="1">
+                                    <input type="number" id="editTileWidth" class="form-input" value="${record.tileWidth}" placeholder="宽度" min="0" step="1">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="form-label">损耗率 (%)</label>
+                                <input type="number" id="editWasteRate" class="form-input" value="${record.wasteRate}" placeholder="损耗率" min="0" max="20" step="1">
+                            </div>
+                            <div>
+                                <label class="form-label">每箱数量</label>
+                                <input type="number" id="editTilesPerBox" class="form-input" value="${record.tilesPerBox}" placeholder="每箱数量" min="1" step="1">
+                            </div>
+                        </div>
+                        <div class="mt-6 flex justify-end space-x-3">
+                            <button type="button" class="close-modal px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">
+                                取消
+                            </button>
+                            <button type="submit" class="btn-primary">
+                                保存修改
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // 关闭模态框
+            modal.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.body.removeChild(modal);
+                });
+            });
+            
+            // 提交表单
+            modal.querySelector('#editHistoryForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // 获取表单数据
+                const updatedRecord = {
+                    ...record,
+                    customerName: document.getElementById('editCustomerName').value.trim() || '未命名客户',
+                    totalArea: parseFloat(document.getElementById('editTotalArea').value) || 0,
+                    tileLength: parseInt(document.getElementById('editTileLength').value) || 0,
+                    tileWidth: parseInt(document.getElementById('editTileWidth').value) || 0,
+                    wasteRate: parseInt(document.getElementById('editWasteRate').value) || 0,
+                    tilesPerBox: parseInt(document.getElementById('editTilesPerBox').value) || 1
+                };
+                
+                // 验证数据
+                if (updatedRecord.totalArea <= 0 || updatedRecord.tileLength <= 0 || updatedRecord.tileWidth <= 0) {
+                    showNotification('error', '请填写有效的数据');
+                    return;
+                }
+                
+                // 重新计算结果
+                const tileArea = (updatedRecord.tileLength / 1000) * (updatedRecord.tileWidth / 1000);
+                const baseTiles = Math.ceil(updatedRecord.totalArea / tileArea);
+                const wasteTiles = Math.ceil(baseTiles * updatedRecord.wasteRate / 100);
+                const totalTiles = baseTiles + wasteTiles;
+                const totalBoxes = Math.ceil(totalTiles / updatedRecord.tilesPerBox);
+                
+                updatedRecord.baseTiles = baseTiles;
+                updatedRecord.wasteTiles = wasteTiles;
+                updatedRecord.totalTiles = totalTiles;
+                updatedRecord.totalBoxes = totalBoxes;
+                
+                // 更新历史记录
+                history[index] = updatedRecord;
+                localStorage.setItem('tileCalculatorHistory', JSON.stringify(history));
+                
+                // 关闭模态框
+                document.body.removeChild(modal);
+                
+                // 更新显示
+                renderHistory();
+                showNotification('success', '历史记录已更新');
+            });
+        }
+        
+        // 删除历史记录
+        function deleteHistoryRecord(index) {
+            if (confirm('确定要删除这条历史记录吗？此操作不可恢复。')) {
+                const history = JSON.parse(localStorage.getItem('tileCalculatorHistory') || '[]');
+                history.splice(index, 1);
+                localStorage.setItem('tileCalculatorHistory', JSON.stringify(history));
+                renderHistory();
+                showNotification('success', '历史记录已删除');
+            }
+        }
+        
+        // 清空历史记录
+        function clearHistory() {
+            if (confirm('确定要清空所有历史记录吗？此操作不可恢复。')) {
+                localStorage.removeItem('tileCalculatorHistory');
+                renderHistory();
+                showNotification('success', '已清空历史记录');
+            }
+        }
+        
+        // 导出历史记录
+        // 导出历史记录
+        function exportHistory(format = 'csv', selectedIndices = null) {
+            const allHistory = JSON.parse(localStorage.getItem('tileCalculatorHistory') || '[]');
+            
+            if (allHistory.length === 0) {
+                showNotification('warning', '暂无历史记录可导出');
+                return;
+            }
+            
+            // 如果指定了选中的记录索引，则只导出这些记录
+            let history = allHistory;
+            if (selectedIndices && selectedIndices.length > 0) {
+                // 确保索引有效且不重复
+                const validIndices = [...new Set(selectedIndices)].filter(index => 
+                    index >= 0 && index < allHistory.length
+                );
+                
+                if (validIndices.length === 0) {
+                    showNotification('warning', '所选记录不存在或已被删除');
+                    return;
+                }
+                
+                history = validIndices.map(index => allHistory[index]);
+            }
+            
+            const today = new Date().toISOString().split('T')[0];
+            const filenameSuffix = selectedIndices ? `_选中_${history.length}条_${today}` : `_全部_${today}`;
+            
+            switch (format) {
+                case 'csv':
+                    exportToCSV(history, filenameSuffix);
+                    break;
+                case 'excel':
+                    exportToExcel(history, filenameSuffix);
+                    break;
+                case 'pdf':
+                    exportToPDF(history, filenameSuffix);
+                    break;
+                default:
+                    exportToCSV(history, filenameSuffix);
+            }
+        }
+        
+        // 获取选中记录的索引
+        function getSelectedRecordIndices() {
+            const indices = [];
+            document.querySelectorAll('.record-checkbox:checked').forEach(checkbox => {
+                const originalIndex = parseInt(checkbox.getAttribute('data-index'));
+                indices.push(originalIndex);
+                console.log('选中的记录索引:', originalIndex);
+            });
+            console.log('所有选中的索引:', indices);
+            return indices;
+        }
+        
+        // 显示导出格式选择对话框
+        function showExportFormatDialog(selectedIndices) {
+            // 创建模态框
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md animate-fade-in">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">选择导出格式</h3>
+                        <button type="button" class="close-modal text-gray-500 hover:text-gray-700">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="mb-4">
+                        <p class="text-gray-600">已选择 <span class="font-medium">${selectedIndices.length}</span> 条记录，请选择导出格式：</p>
+                    </div>
+                    <div class="grid grid-cols-1 gap-3">
+                        <button type="button" class="export-format-btn flex items-center justify-between px-4 py-3 border border-gray-300 rounded-md hover:bg-gray-50" data-format="csv">
+                            <div class="flex items-center">
+                                <i class="fa fa-file-text-o text-blue-500 text-xl mr-3"></i>
+                                <span class="font-medium">CSV格式</span>
+                            </div>
+                            <span class="text-gray-500 text-sm">.csv</span>
+                        </button>
+                        <button type="button" class="export-format-btn flex items-center justify-between px-4 py-3 border border-gray-300 rounded-md hover:bg-gray-50" data-format="excel">
+                            <div class="flex items-center">
+                                <i class="fa fa-file-excel-o text-green-500 text-xl mr-3"></i>
+                                <span class="font-medium">Excel格式</span>
+                            </div>
+                            <span class="text-gray-500 text-sm">.xls</span>
+                        </button>
+                        <button type="button" class="export-format-btn flex items-center justify-between px-4 py-3 border border-gray-300 rounded-md hover:bg-gray-50" data-format="pdf">
+                            <div class="flex items-center">
+                                <i class="fa fa-file-pdf-o text-red-500 text-xl mr-3"></i>
+                                <span class="font-medium">PDF格式</span>
+                            </div>
+                            <span class="text-gray-500 text-sm">.pdf</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // 绑定事件
+            modal.querySelector('.close-modal').addEventListener('click', () => {
+                document.body.removeChild(modal);
+            });
+            
+            modal.querySelectorAll('.export-format-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const format = button.getAttribute('data-format');
+                    exportHistory(format, selectedIndices);
+                    document.body.removeChild(modal);
+                });
+            });
+            
+            // 点击模态框外部关闭
+            modal.addEventListener('click', (event) => {
+                if (event.target === modal) {
+                    document.body.removeChild(modal);
+                }
+            });
+        }
+        
+        // 导出为CSV格式
+        function exportToCSV(history, date) {
+            // 创建CSV内容
+            let csvContent = '客户名称,总面积,单位,瓷砖规格,损耗率,基础用砖数,损耗用砖数,总用砖数,所需箱数,每箱数量,区域信息,计算时间\n';
+            
+            history.forEach(record => {
+                const date = new Date(record.timestamp);
+                const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+                
+                // 区域信息
+                let areaInfo = '';
+                if (record.areas && record.areas.length > 0) {
+                    areaInfo = record.areas.map(a => `${a.name}:${a.area}`).join(';');
+                }
+                
+                csvContent += `"${record.customerName}",${record.totalArea},${record.areaUnit},${record.tileLength}×${record.tileWidth}mm,${record.wasteRate}%,${record.baseTiles},${record.wasteTiles},${record.totalTiles},${record.totalBoxes},${record.tilesPerBox},"${areaInfo}","${formattedDate}"\n`;
+            });
+            
+            // 创建Blob对象
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            
+            // 创建下载链接
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `瓷砖计算历史_${date}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification('success', `已导出${history.length}条历史记录为CSV格式`);
+        }
+        
+        // 导出为Excel格式（实际上是CSV，但文件扩展名为.xls）
+        function exportToExcel(history, date) {
+            // 创建CSV内容，但使用Excel的MIME类型
+            let csvContent = '客户名称,总面积,单位,瓷砖规格,损耗率,基础用砖数,损耗用砖数,总用砖数,所需箱数,每箱数量,区域信息,计算时间\n';
+            
+            history.forEach(record => {
+                const date = new Date(record.timestamp);
+                const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+                
+                // 区域信息
+                let areaInfo = '';
+                if (record.areas && record.areas.length > 0) {
+                    areaInfo = record.areas.map(a => `${a.name}:${a.area}`).join(';');
+                }
+                
+                csvContent += `"${record.customerName}",${record.totalArea},${record.areaUnit},${record.tileLength}×${record.tileWidth}mm,${record.wasteRate}%,${record.baseTiles},${record.wasteTiles},${record.totalTiles},${record.totalBoxes},${record.tilesPerBox},"${areaInfo}","${formattedDate}"\n`;
+            });
+            
+            // 创建Blob对象，使用Excel的MIME类型
+            const blob = new Blob([csvContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            
+            // 创建下载链接
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `瓷砖计算历史_${date}.xls`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification('success', `已导出${history.length}条历史记录为Excel格式`);
+        }
+        
+        // 导出为PDF格式（使用简单的HTML转PDF方法）
+        function exportToPDF(history, date) {
+            // 创建PDF内容（HTML格式）
+            let pdfContent = `
+                <html>
+                <head>
+                    <meta charset="utf-8">
+                    <title>瓷砖计算历史记录</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        h1 { color: #333; text-align: center; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        th { background-color: #f2f2f2; }
+                        tr:nth-child(even) { background-color: #f9f9f9; }
+                        .header { margin-bottom: 20px; }
+                        .footer { margin-top: 30px; text-align: center; font-size: 12px; color: #666; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>瓷砖计算历史记录</h1>
+                        <p>导出时间: ${new Date().toLocaleString('zh-CN')}</p>
+                        <p>记录总数: ${history.length}条</p>
+                    </div>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>客户名称</th>
+                                <th>总面积</th>
+                                <th>瓷砖规格</th>
+                                <th>损耗率</th>
+                                <th>总用砖数</th>
+                                <th>所需箱数</th>
+                                <th>区域信息</th>
+                                <th>计算时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            history.forEach(record => {
+                const date = new Date(record.timestamp);
+                const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+                
+                // 区域信息
+                let areaInfo = '';
+                if (record.areas && record.areas.length > 0) {
+                    areaInfo = record.areas.map(a => `${a.name}: ${a.area}${record.areaUnit}`).join('<br>');
+                } else {
+                    areaInfo = '无区域信息';
+                }
+                
+                pdfContent += `
+                    <tr>
+                        <td>${record.customerName}</td>
+                        <td>${record.totalArea} ${record.areaUnit}</td>
+                        <td>${record.tileLength}×${record.tileWidth}mm</td>
+                        <td>${record.wasteRate}%</td>
+                        <td>${record.totalTiles} 块</td>
+                        <td>${record.totalBoxes} 箱</td>
+                        <td>${areaInfo}</td>
+                        <td>${formattedDate}</td>
+                    </tr>
+                `;
+            });
+            
+            pdfContent += `
+                        </tbody>
+                    </table>
+                    
+                    <div class="footer">
+                        <p>瓷砖用量计算器 - 历史记录导出</p>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            // 创建Blob对象
+            const blob = new Blob([pdfContent], { type: 'text/html;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            
+            // 创建一个新窗口并打印
+            const printWindow = window.open(url, '_blank');
+            printWindow.onload = function() {
+                printWindow.print();
+                // 打印完成后关闭窗口
+                setTimeout(() => {
+                    printWindow.close();
+                    URL.revokeObjectURL(url);
+                }, 1000);
+            };
+            
+            showNotification('success', `已准备${history.length}条历史记录为PDF格式`);
+        }
+        
+        // 打印历史记录
+        function printHistory() {
+            exportHistory('pdf');
+        }
+        
+        // 保存区域名称
+        function saveAreaName(index, name) {
+            console.log(`保存区域${index}名称:`, name);
+            const areaNameDisplay = document.getElementById(`areaNameDisplay${index}`);
+            const areaNameInput = document.getElementById(`areaNameInput${index}`);
+            
+            if (!areaNameDisplay || !areaNameInput) {
+                console.error(`找不到区域${index}的名称元素`);
+                return;
+            }
+            
+            // 验证名称
+            let newName = name.trim();
+            if (!newName) {
+                newName = `区域 ${index}`;
+            } else if (newName.length > 10) {
+                newName = newName.substring(0, 10);
+            }
+            
+            console.log('处理后的新名称:', newName);
+            
+            // 更新显示
+            areaNameDisplay.textContent = newName;
+            areaNameDisplay.innerHTML = `
+                ${newName}
+                <i class="fa fa-pencil text-xs ml-1 text-gray-400 hover:text-primary transition-colors"></i>
+            `;
+            
+            // 隐藏输入框，显示铅笔图标
+            areaNameInput.classList.add('hidden');
+            areaNameDisplay.querySelector('i').style.display = 'inline-block';
+            
+            // 显示成功提示
+            showNotification('success', `区域名称已更新为"${newName}"`);
+            
+            // 添加更新后的高亮效果
+            areaNameDisplay.classList.add('text-primary');
+            setTimeout(() => {
+                areaNameDisplay.classList.remove('text-primary');
+            }, 1000);
+        }
+        
+        // 取消编辑区域名称
+        function cancelEditAreaName(index) {
+            console.log(`取消编辑区域${index}名称`);
+            const areaNameDisplay = document.getElementById(`areaNameDisplay${index}`);
+            const areaNameInput = document.getElementById(`areaNameInput${index}`);
+            
+            if (!areaNameDisplay || !areaNameInput) {
+                console.error(`找不到区域${index}的名称元素`);
+                return;
+            }
+            
+            // 隐藏输入框，显示铅笔图标
+            areaNameInput.classList.add('hidden');
+            areaNameDisplay.querySelector('i').style.display = 'inline-block';
+        }
+        
+        // 显示通知
+        function showNotification(type, message) {
+            const notification = document.getElementById('notification');
+            const notificationIcon = document.getElementById('notificationIcon');
+            const notificationMessage = document.getElementById('notificationMessage');
+            
+            // 设置图标和颜色
+            if (type === 'success') {
+                notification.className = 'fixed bottom-4 right-4 px-4 py-3 bg-green-500 text-white rounded-md shadow-lg transform transition-all duration-300 flex items-center z-50';
+                notificationIcon.className = 'fa fa-check-circle mr-2';
+            } else if (type === 'error') {
+                notification.className = 'fixed bottom-4 right-4 px-4 py-3 bg-red-500 text-white rounded-md shadow-lg transform transition-all duration-300 flex items-center z-50';
+                notificationIcon.className = 'fa fa-exclamation-circle mr-2';
+            } else if (type === 'warning') {
+                notification.className = 'fixed bottom-4 right-4 px-4 py-3 bg-yellow-500 text-white rounded-md shadow-lg transform transition-all duration-300 flex items-center z-50';
+                notificationIcon.className = 'fa fa-exclamation-triangle mr-2';
+            }
+            
+            // 设置消息
+            notificationMessage.textContent = message;
+            
+            // 显示通知
+            notification.classList.remove('translate-y-full', 'opacity-0');
+            
+            // 3秒后隐藏通知
+            setTimeout(() => {
+                notification.classList.add('translate-y-full', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
